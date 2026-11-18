@@ -7,7 +7,10 @@ authors = [
     { name = "Ahmed Yasser", email = "52719098+AhmedYasserAbdElrhman@users.noreply.github.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "fastapi>=0.163.2",
+    "requests>=2.34.2",
+]
 
 [project.scripts]
 fastapi-bearertoken-example = "fastapi_bearertoken_example:main"
