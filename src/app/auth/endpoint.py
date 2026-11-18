@@ -1,13 +1,10 @@
 from fastapi import APIRouter
-from src.app.register.schemas import RegisterModel
-from starlette.responses import Response
-
-import json
-from http import HTTPStatus
+from .schemas import RegisterModel
+from .service import register as register_service
 
 router = APIRouter()
 
 @router.post("/register")
-def register(user: RegisterModel) -> Response:
+async def register(user: RegisterModel):
     #Register user logic
-    return Response(content=json.dump({"message": "Succsess"}), status_code=HTTPStatus.CREATED)
+    return await register_service(user=user)
