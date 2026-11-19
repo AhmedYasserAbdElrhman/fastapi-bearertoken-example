@@ -1,14 +1,22 @@
-import json
-from http import HTTPStatus
+import hashlib, hmac, os
 from .schemas import RegisterModel, LoginModel
-from starlette.responses import Response
+from app.database import save_user, get_user
 
+def hash_password(password, salt):
+    # Scramble password + salt one-way (can't be turned back into the password)
+    return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 100_000)
 
+async def register(user: RegisterModel):
+    if get_user(username=user.username) is not None:
+        return False
+    salt = os.urandom(16)
+    hashed_password = hash_password(password=user.password, salt=salt)
+    save_user(username=user.username, user_data={"salt": salt, "hash": hashed_password})
+    return True
 
-async def register(user: RegisterModel) -> Response:
-    #Register user logic
-    return Response(content=json.dumps({"message": "Success"}), status_code=HTTPStatus.CREATED)
-
-async def login(user: LoginModel) -> Response:
-    #Login logic
-    return Response(content=json.dumps({"message": "Success"}), status_code=HTTPStatus.OK)
+async def login(user: LoginModel):
+    database_user = get_user(username=user.username)
+    if database_user is None:
+        return False
+    compared_hash = hash_password(password=user.password, salt=database_user["salt"])
+    return hmac.compare_digest(compared_hash, database_user["hash"])
