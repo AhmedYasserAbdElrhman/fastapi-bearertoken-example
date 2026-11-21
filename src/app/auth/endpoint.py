@@ -17,6 +17,7 @@ async def register(user: RegisterModel) -> Response:
 
 @router.post("/login")
 async def login(user: LoginModel) -> Response:
-    if not await login_service(user=user):
+    token = await login_service(user=user)
+    if not token:
         return Response(content=json.dumps({"message": "Fail"}), status_code=HTTPStatus.UNAUTHORIZED)
-    return Response(content=json.dumps({"message": "Success"}), status_code=HTTPStatus.OK)
+    return Response(content=json.dumps({"message": "Success", "access_token": token}), status_code=HTTPStatus.OK)

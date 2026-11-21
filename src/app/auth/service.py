@@ -21,6 +21,8 @@ async def register(user: RegisterModel):
 async def login(user: LoginModel):
     database_user = get_user(username=user.username)
     if database_user is None:
-        return False
+        return False # User doesn't exist
     compared_hash = hash_password(password=user.password, salt=database_user["salt"])
-    return hmac.compare_digest(compared_hash, database_user["hash"])
+    if not hmac.compare_digest(compared_hash, database_user["hash"]):
+        return False # Wrong password
+    return issue_token(username=user.username)
