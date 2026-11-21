@@ -1,8 +1,13 @@
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-class AuthConfig(BaseSettings):
-    API_KEY: str
+BASE_DIR = Path(__file__).resolve().parents[3]
 
-    model_config = SettingsConfigDict(env_file=".env")
+class AuthConfig(BaseSettings):
+    api_key: str
+
+    model_config = SettingsConfigDict(
+        env_file=BASE_DIR / ".env"
+    )
 
 auth_config = AuthConfig()
