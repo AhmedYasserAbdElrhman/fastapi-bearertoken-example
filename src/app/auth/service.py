@@ -5,6 +5,10 @@ from app.database import save_user, get_user
 def hash_password(password, salt):
     # Scramble password + salt one-way (can't be turned back into the password)
     return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 100_000)
+def issue_token(username):
+    token = secrets.token_urlsafe(32)
+    save_token(token=token, username=username)
+    return token
 
 async def register(user: RegisterModel):
     if get_user(username=user.username) is not None:
