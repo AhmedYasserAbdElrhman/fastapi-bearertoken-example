@@ -4,7 +4,7 @@ A lightweight FastAPI example demonstrating API key protection, user registratio
 
 ## Background
 
-This project was built after following Dave Ebbelaar's FastAPI tutorial and extends the original example with additional authentication features.
+This project was built after following Dave Ebbelaar's FastAPI tutorial and extends the original example with additional authentication features. I built it on my own without an AI coding assistant, using search and AI chat only for examples and clarification.
 
 - Tutorial: [FastAPI for AI Projects - Getting Started in 15 Minutes](https://www.youtube.com/watch?v=-IaCV5-mlSk)
 - Reference repository: [daveebbelaar/fastapi-tutorial](https://github.com/daveebbelaar/fastapi-tutorial/tree/main)
