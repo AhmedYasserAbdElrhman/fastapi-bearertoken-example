@@ -1,10 +1,11 @@
 import json
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from .schemas import RegisterModel, LoginModel
 from .service import register as register_service
 from .service import login as login_service
 from starlette.responses import Response
 from http import HTTPStatus
+from app.auth.dependencies import get_current_user
 
 router = APIRouter()
 
@@ -21,3 +22,7 @@ async def login(user: LoginModel) -> Response:
     if not token:
         return Response(content=json.dumps({"message": "Fail"}), status_code=HTTPStatus.UNAUTHORIZED)
     return Response(content=json.dumps({"message": "Success", "access_token": token}), status_code=HTTPStatus.OK)
+
+@router.get("/profile")
+async def profile(current_user: str = Depends(get_current_user)) -> Response:
+    return Response(content=json.dumps({"username": current_user}), status_code=HTTPStatus.OK)
