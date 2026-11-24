@@ -15,7 +15,7 @@ def create_user(username: str, salt: str, hashed_password: str):
 def create_user_table(cursor):
     cursor.execute(
         """
-        CREATE TABLE IF NOT EXISTs users(
+        CREATE TABLE IF NOT EXISTS users(
         id SERIAL PRIMARY KEY,
         username VARCHAR(255) NOT NULL,
         salt VARCHAR(255) NOT NULL,
