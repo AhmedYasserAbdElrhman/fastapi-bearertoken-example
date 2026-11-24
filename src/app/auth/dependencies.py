@@ -1,7 +1,7 @@
 from app.auth.config import auth_config as settings
 from fastapi import Depends, HTTPException, Header
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from app.database import get_username_by_token
+from app.in_memory_database import get_username_by_token
 
 def verify_api_key(api_key: str = Header(default=None)):
     # Door 1: does the header match our one secret key?

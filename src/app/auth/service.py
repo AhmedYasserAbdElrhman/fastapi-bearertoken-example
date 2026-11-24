@@ -1,6 +1,6 @@
 import hashlib, hmac, os, secrets
 from app.auth.schemas import RegisterModel, LoginModel
-from app.database import save_user, get_user, save_token, get_username_by_token
+from app.in_memory_database import save_user, get_user, save_token, get_username_by_token
 
 def hash_password(password, salt):
     # Scramble password + salt one-way (can't be turned back into the password)
