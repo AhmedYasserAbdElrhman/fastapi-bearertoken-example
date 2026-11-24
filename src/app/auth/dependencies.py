@@ -1,4 +1,4 @@
-from app.auth.config import auth_config as settings
+from app.auth.config import settings
 from fastapi import Depends, HTTPException, Header
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from app.in_memory_database import get_username_by_token
