@@ -43,3 +43,16 @@ def get_user_by_username(username: str) -> User | None:
             user_data["salt"] = bytes(user_data["salt"])
             user_data["hashed_password"] = bytes(user_data["hashed_password"])
             return User(**user_data)
+def get_user_by_id(id: int):
+    with get_connection() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute(
+                """
+                SELECT id, username
+                FROM users
+                WHERE id = %s
+                """,
+                (id,)
+            )
+            user = cursor.fetchone()
+            return user
