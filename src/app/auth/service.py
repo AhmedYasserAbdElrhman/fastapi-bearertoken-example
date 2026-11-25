@@ -1,6 +1,6 @@
 import hashlib, hmac, os, secrets
 from app.auth.schemas import RegisterModel, LoginModel
-from app.in_memory_database import get_user, save_token, get_username_by_token
+from app.in_memory_database import save_token
 from app.repositories.user_repository import get_user_by_username, create_user
 
 def hash_password(password, salt):
@@ -20,10 +20,10 @@ async def register(user: RegisterModel):
     return True
 
 async def login(user: LoginModel):
-    database_user = get_user(username=user.username)
+    database_user = get_user_by_username(username=user.username)
     if database_user is None:
         return False # User doesn't exist
-    compared_hash = hash_password(password=user.password, salt=database_user["salt"])
-    if not hmac.compare_digest(compared_hash, database_user["hash"]):
+    compared_hash = hash_password(password=user.password, salt=database_user.salt)
+    if not hmac.compare_digest(compared_hash, database_user.hashed_password):
         return False # Wrong password
     return issue_token(username=user.username)

@@ -19,8 +19,8 @@ def create_user_table(cursor):
         CREATE TABLE IF NOT EXISTS users(
         id SERIAL PRIMARY KEY,
         username VARCHAR(255) NOT NULL,
-        salt VARCHAR(255) NOT NULL,
-        hashed_password VARCHAR(255) NOT NULL
+        salt BYTEA NOT NULL,
+        hashed_password BYTEA NOT NULL
         )
         """
     )
@@ -28,6 +28,7 @@ def create_user_table(cursor):
 def get_user_by_username(username: str) -> User | None:
     with get_connection() as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+            create_user_table(cursor)
             cursor.execute(
                 """
                 SELECT id, username, salt, hashed_password
@@ -39,4 +40,6 @@ def get_user_by_username(username: str) -> User | None:
             user_data = cursor.fetchone()
             if user_data is None:
                 return None
+            user_data["salt"] = bytes(user_data["salt"])
+            user_data["hashed_password"] = bytes(user_data["hashed_password"])
             return User(**user_data)
