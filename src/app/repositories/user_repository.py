@@ -1,5 +1,6 @@
 from app.database.connection import get_connection
-
+from psycopg2.extras import RealDictCursor
+from app.models.user import User
 def create_user(username: str, salt: str, hashed_password: str):
     with get_connection() as conn:
         with conn.cursor() as cursor:
@@ -23,3 +24,19 @@ def create_user_table(cursor):
         )
         """
     )
+
+def get_user_by_username(username: str) -> User | None:
+    with get_connection() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute(
+                """
+                SELECT id, username, salt, hashed_password
+                FROM users
+                WHERE username = %s
+                """,
+                (username,)
+            )
+            user_data = cursor.fetchone()
+            if user_data is None:
+                return None
+            return User(**user_data)
