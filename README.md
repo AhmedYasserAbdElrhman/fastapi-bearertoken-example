@@ -1,6 +1,6 @@
 # FastAPI Bearer Token Example
 
-A lightweight FastAPI example demonstrating API key protection, user registration, password hashing, bearer token authentication, and a protected profile endpoint.
+A lightweight FastAPI example demonstrating API key protection, user registration, password hashing, JWT bearer token authentication, PostgreSQL persistence, and a protected profile endpoint.
 
 ## Background
 
@@ -14,10 +14,11 @@ This project was built after following Dave Ebbelaar's FastAPI tutorial and exte
 
 - **API key protection**: Endpoints require a valid `api_key` header.
 - **User registration**: Creates users with PBKDF2-HMAC-SHA256 password hashing and per-user salts.
-- **Login and token issuance**: Returns a bearer access token for valid credentials.
-- **Protected profile endpoint**: Resolves the current user from a bearer token.
+- **PostgreSQL persistence**: Users are stored in PostgreSQL using `psycopg2`, with the `users` table created automatically on first use.
+- **JWT token issuance**: Returns a signed JSON Web Token (via PyJWT) on successful login.
+- **Protected profile endpoint**: Verifies the bearer token and resolves the current user from the database.
 - **Request validation**: Uses Pydantic models for request payload validation.
-- **Configuration management**: Loads API configuration from environment variables using `pydantic-settings`.
+- **Configuration management**: Loads API, database, and JWT configuration from environment variables using `pydantic-settings`.
 
 ## Technology Stack
 
@@ -25,6 +26,9 @@ This project was built after following Dave Ebbelaar's FastAPI tutorial and exte
 - [FastAPI](https://fastapi.tiangolo.com/)
 - [Uvicorn](https://www.uvicorn.org/)
 - [Pydantic](https://docs.pydantic.dev/) / [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/)
+- [PostgreSQL](https://www.postgresql.org/)
+- [psycopg2](https://www.psycopg.org/)
+- [PyJWT](https://pyjwt.readthedocs.io/)
 - [uv](https://docs.astral.sh/uv/)
 
 ## Project Structure
@@ -36,14 +40,20 @@ This project was built after following Dave Ebbelaar's FastAPI tutorial and exte
 ├── src/
 │   └── app/
 │       ├── main.py               # FastAPI app initialization and router registration
-│       ├── database.py           # In-memory user and token storage
+│       ├── database/
+│       │   └── connection.py     # PostgreSQL connection helper
+│       ├── models/
+│       │   └── user.py           # User model
+│       ├── repositories/
+│       │   └── user_repository.py # User persistence queries and table setup
 │       └── auth/
-│           ├── config.py         # Environment-based authentication settings
+│           ├── config.py         # Environment-based settings (API key, database, JWT)
 │           ├── dependencies.py   # API key and bearer token dependencies
 │           ├── endpoint.py       # Auth endpoint handlers
+│           ├── jwt_service.py    # JWT creation and verification
 │           ├── router.py         # Auth router configuration
 │           ├── schemas.py        # Pydantic request models
-│           └── service.py        # Registration, login, and token logic
+│           └── service.py        # Registration, login, and password hashing logic
 ├── .env                          # Local environment variables (not committed)
 ├── pyproject.toml
 └── uv.lock
@@ -55,6 +65,7 @@ This project was built after following Dave Ebbelaar's FastAPI tutorial and exte
 
 - Python 3.14
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- A running PostgreSQL instance
 
 ### Installation
 
@@ -70,16 +81,26 @@ Create a `.env` file in the project root:
 
 ```env
 API_KEY=your_api_key_here
+DATABASE_URL=postgresql://user:password@localhost:5432/your_database
+JWT_SECRET=your_long_random_secret
+JWT_ALGORITHM=HS256
 ```
 
-The application reads `API_KEY` through `pydantic-settings`.
+The application reads these values through `pydantic-settings`:
+
+- `API_KEY`: expected value for the `api_key` request header.
+- `DATABASE_URL`: PostgreSQL DSN passed directly to `psycopg2.connect(...)`.
+- `JWT_SECRET`: secret used to sign and verify JWT access tokens. Use a strong, random value.
+- `JWT_ALGORITHM`: signing algorithm, for example `HS256`.
+
+All four fields are required; the application fails at startup if any are missing. The `.env` file is loaded from the project root, and the `users` table is created automatically on first use, so no migrations are needed.
 
 ### Running the Application
 
-From the `src/app` directory, start the development server:
+From the `src` directory, start the development server:
 
 ```bash
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 ```
 
 The API will be available at:
@@ -166,20 +187,22 @@ curl -X GET "http://127.0.0.1:8000/auth/profile" \
 
 ```json
 {
+  "id": 1,
   "username": "johndoe"
 }
 ```
 
 ## Limitations
 
-- **In-memory storage**: Users and tokens are stored in process memory and are lost when the application restarts.
+- **Current token lifecycle**: Access tokens are signed JWTs but do not include an expiry claim or a refresh/revocation mechanism.
+- **Lazy schema creation**: The `users` table is created on first use rather than through managed migrations.
 - **Demonstration scope**: The authentication flow is intentionally simple and intended for learning purposes.
-- **No persistence layer**: Database integration has not been implemented yet.
+- **No automated tests**: There is currently no test suite covering the authentication flow.
 
 ## Roadmap
 
-- Add database integration after further study.
-- Improve authentication and token lifecycle management.
+- Add token expiry and refresh/revocation support.
+- Introduce database migrations instead of lazy table creation.
 - Add automated tests and validation checks.
 - Expand API documentation and deployment guidance.
 

@@ -25,4 +25,4 @@ async def login(user: LoginModel) -> Response:
 
 @router.get("/profile")
 async def profile(current_user: str = Depends(get_current_user)) -> Response:
-    return Response(content=json.dumps({"username": current_user}), status_code=HTTPStatus.OK)
+    return Response(content=json.dumps(current_user), status_code=HTTPStatus.OK)
